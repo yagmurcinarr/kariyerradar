@@ -1,0 +1,13 @@
+# Docker imajına girmeyecekler (gizli bilgiler, sanal ortam, önbellekler)
+.env
+.streamlit/secrets.toml
+.venv/
+.git/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+pipeline/target/
+pipeline/logs/
+logs/
+docs/
+tests/

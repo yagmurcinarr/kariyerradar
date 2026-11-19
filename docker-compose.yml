@@ -1,5 +1,4 @@
-# Lokal geliştirme ortamı. Aşama 0'da sadece veritabanı var;
-# api ve dashboard servisleri Aşama 7'de eklenecek.
+# Lokal geliştirme ortamı: veritabanı (her zaman) + api ve dashboard ("app" profili).
 services:
   db:
     # PostgreSQL 16 + pgvector eklentisi hazır gelen imaj (arm64 + amd64)
@@ -20,6 +19,39 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # --- Uygulama servisleri (Aşama 7) ---------------------------------------------
+  # "app" profilinde: `docker compose up -d` sadece veritabanını açar;
+  # hepsini açmak için: `docker compose --profile app up -d --build`
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    container_name: kariyerradar-api
+    env_file: .env # LLM_PROVIDER, LLM_API_KEY, LLM_MODEL
+    environment:
+      # Konteyner içinden veritabanına "db" adıyla ulaşılır (localhost değil)
+      DATABASE_URL: postgresql://${POSTGRES_USER:-stajradar}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-stajradar}
+    ports:
+      - "8000:7860"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  dashboard:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: docker/dashboard.Dockerfile
+    container_name: kariyerradar-dashboard
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-stajradar}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-stajradar}
+      API_URL: http://api:7860
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
 
 volumes:
   pgdata:
