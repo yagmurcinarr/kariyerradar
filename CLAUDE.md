@@ -201,6 +201,10 @@ kariyerradar/
 - Dashboard'a "CV Eşleştir" sayfası: PDF yükle → API'yi çağır → kartlar halinde sonuçlar, eksik beceriler vurgulu.
 - `docker-compose.yml`'a `api` ve `dashboard` servislerini ekle.
 - Deploy: dashboard → Streamlit Cloud veya Hugging Face Spaces; API → Hugging Face Spaces (Docker) veya Render ücretsiz katman.
+  - **Uygulanan (Aralık 2026):** HF Docker Space'leri ücretli olduğu ve ücretsiz katmanlar uyuduğu için
+    canlıda eşleştirme Streamlit Cloud'daki dashboard'un içinde çalışır (`dashboard/local_matcher.py`,
+    aynı `matching/service.py`). `API_URL` ayarlanırsa FastAPI servisi kullanılır. Embedding torch'suz,
+    ONNX Runtime ile; dashboard ve API Neon'a sadece okuma yetkili `kariyerradar_reader` ile bağlanır.
 - **Kabul kriterleri:** Canlı linkten uçtan uca çalışıyor.
 
 ### Aşama 8 — Vitrin (README)
