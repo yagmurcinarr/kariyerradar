@@ -19,7 +19,7 @@ def client_returning(status: int, body: dict, seen: list | None = None) -> httpx
 
 def test_resolve_api_url_order(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("API_URL", raising=False)
-    assert resolve_api_url(None) == "http://127.0.0.1:8000"
+    assert resolve_api_url(None) is None  # tanımlı değil → dashboard kendi içinde eşleştirir
     monkeypatch.setenv("API_URL", "https://env.example/")
     assert resolve_api_url({}) == "https://env.example"
     assert resolve_api_url({"API_URL": "https://secret.example"}) == "https://secret.example"

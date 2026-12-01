@@ -16,7 +16,7 @@ pandas==3.1.1
 altair==6.3.0
 
 # --- Eşleştirme API'si (Aşama 6) ---
-# Hafif paketler burada (CI testleri için); torch/sentence-transformers requirements-ml.txt'de.
+# Hafif paketler burada (CI testleri için); model çalıştırma paketleri requirements-ml.txt'de.
 fastapi==0.165.0
 uvicorn[standard]==0.54.0
 python-multipart==0.0.34

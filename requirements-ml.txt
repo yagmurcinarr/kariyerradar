@@ -1,6 +1,6 @@
-# Embedding ve eşleştirme bağımlılıkları (Aşama 5+).
-# Ayrı tutuluyor: torch büyük bir paket; CI ve dashboard'un buna ihtiyacı yok.
-# Sadece CPU sürümü (GitHub Actions'ta ~200 MB yerine ~2 GB'lık CUDA paketlerini indirmemek için):
-#   pip install -r requirements-ml.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# Embedding bağımlılıkları (Aşama 5+): model torch'suz, ONNX Runtime ile çalışır.
+# Ayrı tutuluyor; CI testleri sahte embedder kullandığı için bunlara ihtiyaç duymaz.
 -r requirements.txt
-sentence-transformers==6.3.0
+onnxruntime==1.32.0
+tokenizers==0.23.3
+huggingface_hub==2.4.0

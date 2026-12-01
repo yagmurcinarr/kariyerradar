@@ -1,6 +1,7 @@
 """CV eşleştirme API'sine istemci. Streamlit'ten bağımsız; birim test edilebilir.
 
-API adresi sırasıyla: Streamlit secrets (API_URL) → ortam değişkeni → lokal varsayılan.
+API adresi sırasıyla: Streamlit secrets (API_URL) → ortam değişkeni. İkisi de yoksa API
+kullanılmaz; dashboard eşleştirmeyi kendi içinde yapar (bkz. local_matcher.py).
 """
 
 import os
@@ -9,8 +10,7 @@ from typing import Any
 
 import httpx
 
-DEFAULT_API_URL = "http://127.0.0.1:8000"
-# Ücretsiz Hugging Face Space uzun süre kullanılmazsa uyur; ilk istekte uyanması ~1 dk sürebilir
+# Ücretsiz barındırılan bir API uzun süre kullanılmazsa uyuyabilir; uyanması ~1 dk sürebilir
 TIMEOUT_SECONDS = 90.0
 
 
@@ -18,15 +18,16 @@ class MatchAPIError(RuntimeError):
     """API'ye ulaşılamadığında veya hata döndüğünde, kullanıcıya gösterilecek mesajla."""
 
 
-def resolve_api_url(secrets: Any = None) -> str:
-    """API adresini bulur (sondaki / temizlenir)."""
+def resolve_api_url(secrets: Any = None) -> str | None:
+    """API adresini bulur (sondaki / temizlenir); tanımlı değilse None."""
     url = None
     try:
         if secrets is not None and "API_URL" in secrets:
             url = str(secrets["API_URL"])
     except Exception:  # secrets.toml yoksa Streamlit hata fırlatır; lokalde normal
         url = None
-    return (url or os.getenv("API_URL") or DEFAULT_API_URL).rstrip("/")
+    url = url or os.getenv("API_URL")
+    return url.rstrip("/") if url else None
 
 
 def build_form(

@@ -1,6 +1,5 @@
-# Sadece eşleştirme API'sinin (Docker imajı / Hugging Face Space) ihtiyaçları.
+# Sadece eşleştirme API'sinin (Docker imajı) ihtiyaçları.
 # dbt, streamlit gibi paketler kurulmaz → imaj küçük kalır.
-# torch'un CPU sürümü Dockerfile'da ayrı kurulur.
 fastapi==0.165.0
 uvicorn[standard]==0.54.0
 python-multipart==0.0.34
@@ -10,4 +9,6 @@ psycopg[binary]==3.3.9
 pydantic==2.10.4
 python-dotenv==1.0.1
 beautifulsoup4==4.12.3
-sentence-transformers==6.3.0
+onnxruntime==1.32.0
+tokenizers==0.23.3
+huggingface_hub==2.4.0

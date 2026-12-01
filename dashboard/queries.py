@@ -26,15 +26,20 @@ join marts.dim_skill as s using (skill_id)
 """
 
 
-def get_database_url() -> str | None:
-    """Bağlantı adresini bulur; yoksa None."""
+def get_setting(name: str) -> str | None:
+    """Bir ayarı sırasıyla Streamlit secrets → ortam değişkeni → .env'den okur; yoksa None."""
     try:
-        if "DATABASE_URL" in st.secrets:
-            return str(st.secrets["DATABASE_URL"])
+        if name in st.secrets:
+            return str(st.secrets[name])
     except Exception:  # secrets.toml hiç yoksa Streamlit hata fırlatır; lokalde normal
         pass
     load_dotenv(ENV_FILE)
-    return os.getenv("DATABASE_URL")
+    return os.getenv(name) or None
+
+
+def get_database_url() -> str | None:
+    """Bağlantı adresini bulur; yoksa None."""
+    return get_setting("DATABASE_URL")
 
 
 def _read(sql: str) -> pd.DataFrame:

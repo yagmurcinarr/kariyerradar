@@ -30,8 +30,7 @@ jobs:
           cache: pip
 
       - name: Bağımlılıkları kur
-        # torch'un sadece CPU sürümü (CUDA paketlerini indirmemek için)
-        run: pip install -r requirements-ml.txt --extra-index-url https://download.pytorch.org/whl/cpu
+        run: pip install -r requirements-ml.txt
 
       # Embedding modelini her gün yeniden indirmemek için önbellek
       - uses: actions/cache@v4

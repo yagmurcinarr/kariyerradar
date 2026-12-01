@@ -1,4 +1,4 @@
-"""CV Eşleştir: CV yükle → API'den en uygun ilanlar, eşleşen ve eksik beceriler."""
+"""CV Eşleştir: CV yükle → en uygun ilanlar, eşleşen ve eksik beceriler."""
 
 import streamlit as st
 from filters import JOB_TYPE_LABELS
@@ -49,17 +49,27 @@ if not st.button("Eşleştir", type="primary", disabled=not ready):
         st.caption("Başlamak için bir PDF yükle veya en az birkaç cümlelik CV metni yapıştır.")
     st.stop()
 
-# --- API çağrısı -----------------------------------------------------------------
+# --- Eşleştirme ------------------------------------------------------------------
+# API_URL ayarlıysa FastAPI servisi çağrılır; değilse aynı iş mantığı burada çalışır.
+request = {
+    "pdf_bytes": pdf_bytes,
+    "text": cv_text,
+    "top_k": int(top_k),
+    "city": None if city == "Tümü" else city,
+    "job_types": job_types,
+}
+api_url = resolve_api_url(st.secrets)
 with st.spinner("CV'n analiz ediliyor ve ilanlarla karşılaştırılıyor…"):
     try:
-        result = match_cv(
-            resolve_api_url(st.secrets),
-            pdf_bytes=pdf_bytes,
-            text=cv_text,
-            top_k=int(top_k),
-            city=None if city == "Tümü" else city,
-            job_types=job_types,
-        )
+        if api_url:
+            result = match_cv(api_url, **request)
+        else:
+            from local_matcher import LocalMatchError, run_local_match
+
+            try:
+                result = run_local_match(**request)
+            except LocalMatchError as exc:
+                raise MatchAPIError(str(exc)) from exc
     except MatchAPIError as exc:
         st.error(str(exc))
         st.stop()
